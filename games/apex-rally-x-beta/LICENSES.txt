@@ -1,0 +1,43 @@
+Apex Rally X Beta
+Produced by Jack Orville Rose Jr
+
+The game, its stages, rules, driving, cars, rivals, police, garage, sounds, music, menus and logo were made for this
+library. Sponsors, teams and drivers are invented. It also uses the work below. Nothing is loaded from other servers while
+you play, except that "Real hills" fetches public elevation tiles the first time a real road is driven, and keeps them.
+
+MUSIC, MENU SOUNDS, WARNINGS AND THE BACKGROUND OF EACH PLACE (src/score.js)
+Written for this Beta as notes and played live by Web Audio. No recordings, samples or other people's music.
+
+THREE.JS (vendor/three)
+3D graphics, r187. Copyright three.js authors. MIT License, in vendor/three/LICENSE. https://threejs.org
+
+REAL ROADS (data/)
+Road shapes from OpenStreetMap. Map data (c) OpenStreetMap contributors, under the Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+County outlines (the county quilt): US Census Bureau (public domain), via us-atlas.
+
+REAL HILLS (src/relief.js)
+Terrain Tiles on AWS: USGS 3DEP, SRTM and others. https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+PHOTOGRAPHED SURFACES (tex/)
+From Poly Haven, https://polyhaven.com, and ambientCG, https://ambientcg.com, released under CC0 1.0 Universal (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+They were evened out, retoned and repacked. Some, such as sand, ice, snow, water and small plants, were painted in code.
+The landmarks and the new trees of this Beta are built in code from these same surfaces.
+
+EZ-TREE (some of tex/leaf)
+Bark and some leaf pictures, by Daniel Greenheck. MIT License, in vendor/LICENSE-ez-tree.txt. https://github.com/dgreenheck/ez-tree
+
+VEHICLE MODELS (models/, kit/)
+Kenney, Kay Lousberg, Quaternius, Khronos glTF sample assets (Cesium; Eric Chadwick, Darmstadt Graphics Group; Guido Odendahl)
+and Godot Engine contributors. Each one is listed with its license in models/CREDITS.txt, and the texts are in models/licenses.
+Cesium Milk Truck and Car Concept are CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+The 400 vehicles of the shared garage (kit/) are built in code by the builders TurfWarRally and Street Illegal Rally made.
+
+FILM LOOKS (lemo-opuscar/)
+Lemo-Opuscar by Lemomo (LemoLab), adapted as a live filter. Style documents CC BY-NC 4.0, code MIT.
+The license texts are in the lemo-opuscar folder.
+
+LETTERING (fonts/)
+Barlow and Barlow Condensed, SIL Open Font License 1.1, in fonts/OFL-Barlow.txt.
+DSEG7 Classic by keshikan, SIL Open Font License 1.1, in fonts/DSEG-LICENSE.txt.
