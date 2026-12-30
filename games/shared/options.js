@@ -150,33 +150,33 @@
     const WORLD = items.filter(i => i.w).map(i => i.k), worldOn = () => WORLD.some(k => !isDef(k) && k !== 'fogcol'); let patched = false, ver = 1;
     const VMOD = `
 uniform highp vec4 skA,skB,skC,skD;
-void main(){sk_main();vec4 p=gl_Position;if(abs(p.w-1.)>1e-5){float t=skA.x,w=max(p.w,.0001);
-if(skA.z!=0.){float d=max(p.w,0.);p.y-=skA.z*d*d*.012;}
-if(skA.w!=0.)p.y+=(sin(t*1.6+p.w*.35)+sin(t*1.1+p.x/w*4.))*skA.w*.05*min(w,30.);
-if(skB.x!=0.){float a=skB.x*min(p.w,200.)*.02,s=sin(a),c=cos(a);p.xy=mat2(c,s,-s,c)*p.xy;}
-if(skC.w!=0.)p.xy+=vec2(sin(p.w*5.+t*7.),cos(p.w*4.+p.x*3.+t*6.))*skC.w*.035*min(w,20.);
-if(skC.y!=0.)p.xy*=1.+sin(t*1.8)*.22*skC.y;
-if(skC.x!=0.){float a=sin(t*.8)*.22*skC.x,s=sin(a),c=cos(a);p.xy=mat2(c,s,-s,c)*p.xy;p.y+=sin(t*1.1)*.12*skC.x*w;}
-if(skC.z!=0.){float s=sin(skC.z),c=cos(skC.z);p.xy=mat2(c,s,-s,c)*p.xy;}
-if(skB.y!=0.)p.xy+=vec2(sin(t*31.)+sin(t*47.),cos(t*37.)+sin(t*53.))*.012*skB.y*w;
-p.xy*=skB.z;p.y*=skB.w;
-if(skA.y>0.&&p.w>0.){vec2 g=vec2(1.78,1.)*skA.y;p.xy=floor(p.xy/p.w*g+.5)/g*p.w;}
-if(skD.x>0.&&p.w>skD.x)p=vec4(2.,2.,2.,1.);
+void main(){sk_main();vec4 sk_p=gl_Position;if(abs(sk_p.w-1.)>1e-5){float sk_t=skA.x,sk_w=max(sk_p.w,.0001);
+if(skA.z!=0.){float sk_d=max(sk_p.w,0.);sk_p.y-=skA.z*sk_d*sk_d*.012;}
+if(skA.w!=0.)sk_p.y+=(sin(sk_t*1.6+sk_p.w*.35)+sin(sk_t*1.1+sk_p.x/sk_w*4.))*skA.w*.05*min(sk_w,30.);
+if(skB.x!=0.){float sk_a=skB.x*min(sk_p.w,200.)*.02,sk_s=sin(sk_a),sk_c=cos(sk_a);sk_p.xy=mat2(sk_c,sk_s,-sk_s,sk_c)*sk_p.xy;}
+if(skC.w!=0.)sk_p.xy+=vec2(sin(sk_p.w*5.+sk_t*7.),cos(sk_p.w*4.+sk_p.x*3.+sk_t*6.))*skC.w*.035*min(sk_w,20.);
+if(skC.y!=0.)sk_p.xy*=1.+sin(sk_t*1.8)*.22*skC.y;
+if(skC.x!=0.){float sk_a=sin(sk_t*.8)*.22*skC.x,sk_s=sin(sk_a),sk_c=cos(sk_a);sk_p.xy=mat2(sk_c,sk_s,-sk_s,sk_c)*sk_p.xy;sk_p.y+=sin(sk_t*1.1)*.12*skC.x*sk_w;}
+if(skC.z!=0.){float sk_s=sin(skC.z),sk_c=cos(skC.z);sk_p.xy=mat2(sk_c,sk_s,-sk_s,sk_c)*sk_p.xy;}
+if(skB.y!=0.)sk_p.xy+=vec2(sin(sk_t*31.)+sin(sk_t*47.),cos(sk_t*37.)+sin(sk_t*53.))*.012*skB.y*sk_w;
+sk_p.xy*=skB.z;sk_p.y*=skB.w;
+if(skA.y>0.&&sk_p.w>0.){vec2 sk_g=vec2(1.78,1.)*skA.y;sk_p.xy=floor(sk_p.xy/sk_p.w*sk_g+.5)/sk_g*sk_p.w;}
+if(skD.x>0.&&sk_p.w>skD.x)sk_p=vec4(2.,2.,2.,1.);
 if(skD.y>0.)gl_PointSize=skD.y;}
-gl_Position=p;}`;
+gl_Position=sk_p;}`;
     const FMOD = (out, two) => `
 uniform highp vec4 skF,skG,skH;uniform highp float skI;
-vec3 sk_hue(vec3 c,float a){vec3 k=vec3(.57735);return c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a));}
-void main(){sk_main();if(abs(gl_FragCoord.w-1.)>1e-5){highp float d=1./max(gl_FragCoord.w,1e-6);vec3 c=${out}.rgb;float y=dot(c,vec3(.299,.587,.114));
-if(skI>.5){if(skI<1.5)c=vec3(.86,.66,.52)*(.18+y*1.1);else if(skI<2.5)c=vec3(1.,.72,.2)*pow(y+.05,.8)*1.25;else if(skI<3.5)c=mix(vec3(.12,.36,.6),vec3(.93,.99,1.),clamp(y*1.25,0.,1.));else if(skI<4.5)c=vec3(.42,.23,.12)*(.15+y*1.7);else if(skI<5.5)c=vec3(.15,.85,1.)*(y*1.1+.08)*(.72+.28*sin(gl_FragCoord.y*.7-skH.w*6.));else if(skI<6.5)c=vec3(1./(1.+d*.06));else c=vec3(0.02);}
-if(skF.y>0.){float n=mix(12.,3.,skF.y),m=max(max(c.r,c.g),max(c.b,1e-3));c*=(floor(m*n)+.6)/n/m;}
-if(skF.z>0.)c=mix(c,sk_hue(c,skH.w*1.4+d*.12),skF.z);
-if(skG.y>0.)c=mix(c,vec3(y),smoothstep(mix(60.,4.,skG.y),mix(90.,14.,skG.y),d));
-if(skF.w>0.)c*=mix(vec3(1.),vec3(.1,.14,.3),skF.w);
-if(skG.x>0.)c*=mix(1.,1.7*exp(-d*.12)*smoothstep(.75,.15,length(gl_FragCoord.xy/skG.zw-.5)),skG.x);
-if(skF.x>0.)c=mix(c,skH.rgb,1.-exp(-d*skF.x*skF.x*.16));
-if(skI>6.5&&skF.x<=0.)c=mix(vec3(.02),vec3(.95,.72,.4),1.-exp(-d*.02));
-${out}.rgb=c;}}`;
+vec3 sk_hue(vec3 sk_c,float sk_a){vec3 sk_k=vec3(.57735);return sk_c*cos(sk_a)+cross(sk_k,sk_c)*sin(sk_a)+sk_k*dot(sk_k,sk_c)*(1.-cos(sk_a));}
+void main(){sk_main();if(abs(gl_FragCoord.w-1.)>1e-5){highp float sk_d=1./max(gl_FragCoord.w,1e-6);vec3 sk_c=${out}.rgb;float sk_y=dot(sk_c,vec3(.299,.587,.114));
+if(skI>.5){if(skI<1.5)sk_c=vec3(.86,.66,.52)*(.18+sk_y*1.1);else if(skI<2.5)sk_c=vec3(1.,.72,.2)*pow(sk_y+.05,.8)*1.25;else if(skI<3.5)sk_c=mix(vec3(.12,.36,.6),vec3(.93,.99,1.),clamp(sk_y*1.25,0.,1.));else if(skI<4.5)sk_c=vec3(.42,.23,.12)*(.15+sk_y*1.7);else if(skI<5.5)sk_c=vec3(.15,.85,1.)*(sk_y*1.1+.08)*(.72+.28*sin(gl_FragCoord.y*.7-skH.w*6.));else if(skI<6.5)sk_c=vec3(1./(1.+sk_d*.06));else sk_c=vec3(0.02);}
+if(skF.y>0.){float sk_n=mix(12.,3.,skF.y),sk_m=max(max(sk_c.r,sk_c.g),max(sk_c.b,1e-3));sk_c*=(floor(sk_m*sk_n)+.6)/sk_n/sk_m;}
+if(skF.z>0.)sk_c=mix(sk_c,sk_hue(sk_c,skH.w*1.4+sk_d*.12),skF.z);
+if(skG.y>0.)sk_c=mix(sk_c,vec3(sk_y),smoothstep(mix(60.,4.,skG.y),mix(90.,14.,skG.y),sk_d));
+if(skF.w>0.)sk_c*=mix(vec3(1.),vec3(.1,.14,.3),skF.w);
+if(skG.x>0.)sk_c*=mix(1.,1.7*exp(-sk_d*.12)*smoothstep(.75,.15,length(gl_FragCoord.xy/skG.zw-.5)),skG.x);
+if(skF.x>0.)sk_c=mix(sk_c,skH.rgb,1.-exp(-sk_d*skF.x*skF.x*.16));
+if(skI>6.5&&skF.x<=0.)sk_c=mix(vec3(.02),vec3(.95,.72,.4),1.-exp(-sk_d*.02));
+${out}.rgb=sk_c;}}`;
     const MAIN = /\bvoid\s+main\s*\(\s*(?:void)?\s*\)/g;
     function patchWorld() {
       if (patched) return; patched = true; GL.tap();

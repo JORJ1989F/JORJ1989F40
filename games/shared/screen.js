@@ -132,7 +132,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0d10;color:#eceae4;
   // dots drawn for each CSS pixel: 4K means what a 4K screen would show in the same place
   const full = () => { if (BOSS && BOSS.dens) return BOSS.dens(); const n = LINES[set.res]; if (!n) return dpr0() * inBox(); const a = screen.width || 1920, b = screen.height || 1080; return inBox() * Math.max(n * 16 / 9 / Math.max(a, b), n / Math.min(a, b)); };
   const drawn = () => { const d = full(); return set.up ? Math.min(d, Math.max(MIN / Math.max(200, (BOSS ? up : window).innerHeight), d / set.up)) : OWN ? dpr0() : LINES[set.res] ? d * lvl : d; };
-  try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: drawn, set() { } }); } catch (e) { }
+  // Most games write "the smaller of what the screen asks for and my own limit", with a limit from before the box. Here the first one wins, so 4K means 4K;
+  // a game that then runs slow is turned down by the watcher further on. The value asked for carries a tiny mark, so no other sum is ever touched.
+  let mk = NaN, mkw = NaN, mkh = NaN; const lead = () => !OWN && !PHONE && !set.up && LINES[set.res] && set.lift !== false;
+  const marked = () => { const v = drawn(); if (!lead()) { mk = mkw = mkh = NaN; return v; } mk = v * (1 + 2e-7); mkw = mk * innerWidth; mkh = mk * innerHeight; return mk; };
+  { const m0 = Math.min; const min = function min(a, b) { if (arguments.length === 2) return a === mk || a === mkw || a === mkh ? a : b === mk || b === mkw || b === mkh ? b : m0(a, b); for (let i = 0; i < arguments.length; i++) { const v = arguments[i]; if (v === mk || v === mkw || v === mkh) return v; } return m0.apply(Math, arguments); }; if (!OWN && !PHONE) try { Object.defineProperty(min, 'length', { value: 2 }); Math.min = min; } catch (e) { } }
+  try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: marked, set() { } }); } catch (e) { }
 
   /* what kind of canvas each one is, for the shaders */
   const kinds = new WeakMap(); for (const K of [window.HTMLCanvasElement]) if (K) { const g0 = K.prototype.getContext; K.prototype.getContext = function (t, ...a) { const c = g0.call(this, t, ...a); if (c && !kinds.has(this)) { kinds.set(this, /webgl/.test(t) ? 'gl' : t); if (fx && fx.saw) fx.saw(this, c); } if (c && /webgl/.test(t)) c.__cv = this; return c; }; const tr = K.prototype.transferControlToOffscreen; if (tr) K.prototype.transferControlToOffscreen = function () { kinds.set(this, 'off'); return tr.call(this); }; }
