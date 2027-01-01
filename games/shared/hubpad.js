@@ -91,7 +91,8 @@
       for (const e of set) { if (e.disabled || window.PAD_SPOTS && e.tagName === 'CANVAS' || e.closest('[inert],[hidden]')) continue; const r = rectOf(e, v); if (!vis(r)) continue; const c = v.w.getComputedStyle(e); if (c.visibility === 'hidden' || (+c.opacity === 0 && e.tagName !== 'INPUT')) continue; out.push({ e, v, r }); }
     }
     // things covered by a dialog can't be chosen; things off screen can, by scrolling to them
-    return out.filter(o => { if (o.e.spot) { const h = document.elementFromPoint(o.r.cx, o.r.cy); return !h || h.tagName === 'CANVAS' || getComputedStyle(h).pointerEvents === 'none' || !h.closest(SEL) && !h.closest('dialog,[role=dialog]'); } if (!(o.r.cx > 0 && o.r.cy > 0 && o.r.cx < innerWidth && o.r.cy < innerHeight)) return true; const h = at(o.r.cx, o.r.cy).e; return !h || h === o.e || o.e.contains(h) || h.contains(o.e) || (h.closest && h.closest('label') && h.closest('label').control === o.e); });
+    const cover = (() => { const c = at(innerWidth / 2, innerHeight / 2); let e = c.e; while (e && e.nodeType === 1 && e !== c.v.d.body) { const s = c.v.w.getComputedStyle(e), r = e.getBoundingClientRect(); if (s.position === 'fixed' && r.width > c.v.w.innerWidth * .9 && r.height > c.v.w.innerHeight * .9) return e; e = e.parentElement; } return null; })(), boxed = cover && out.some(o => !o.e.spot && cover.contains(o.e));
+    return out.filter(o => { if (o.e.spot) { const h = document.elementFromPoint(o.r.cx, o.r.cy); return !h || h.tagName === 'CANVAS' || getComputedStyle(h).pointerEvents === 'none' || !h.closest(SEL) && !h.closest('dialog,[role=dialog]'); } if (!(o.r.cx > 0 && o.r.cy > 0 && o.r.cx < innerWidth && o.r.cy < innerHeight)) return !boxed || cover.contains(o.e) || o.v.w !== cover.ownerDocument.defaultView; const h = at(o.r.cx, o.r.cy).e; return !h || h === o.e || o.e.contains(h) || h.contains(o.e) || (h.closest && h.closest('label') && h.closest('label').control === o.e); });
   };
   const focus = o => {
     if (!o) return; target = o.e; tv = o.v; covered = 0; const r = rectOf(target, tv);
@@ -104,7 +105,7 @@
     const L = list(); if (!L.length) { const v = main(); key(v, dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : dy < 0 ? 'ArrowUp' : 'ArrowDown', 2); return; }
     const here = target && target.isConnected && vis(rectOf(target, tv)) ? rectOf(target, tv) : null;
     if (!here) { const sq = window.PAD_START || C.start, st = sq && [...main().d.querySelectorAll(sq)], so = st && L.find(o => st.includes(o.e)); if (so) return focus(so); // otherwise the largest button in view is the main one. Equal ones: the first. Boxes to type in and links that fill the page are left for later
-      const V = L.filter(o => inView(o.r)), big = o => { if (o.e.main) return 999; const r = o.r, a = r.width * r.height, W = innerWidth * innerHeight; return typed(o.e) || /^(SELECT|SUMMARY)$/.test(o.e.tagName) || a > W * .5 ? 0 : Math.round(Math.min(a, W * .12) / (W * .002)); }; return focus((V.length ? V : L).sort((a, b) => big(b) - big(a) || a.r.top - b.r.top || a.r.left - b.r.left)[0]); }
+      const mid = L.filter(o => o.r.cx > 0 && o.r.cy > 0 && o.r.cx < innerWidth && o.r.cy < innerHeight), V = mid.length ? mid : L.filter(o => inView(o.r)), big = o => { if (o.e.main) return 999; const r = o.r, a = r.width * r.height, W = innerWidth * innerHeight; return typed(o.e) || /^(SELECT|SUMMARY)$/.test(o.e.tagName) || a > W * .5 ? 0 : Math.round(Math.min(a, W * .12) / (W * .002)); }; return focus((V.length ? V : L).sort((a, b) => big(b) - big(a) || a.r.top - b.r.top || a.r.left - b.r.left)[0]); }
     let best = null, bs = 1e9;
     for (const o of L) {
       if (o.e === target || !o.e.spot && !target.spot && target.contains(o.e)) continue; const r = o.r;
