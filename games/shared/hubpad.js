@@ -27,7 +27,7 @@
   const FP = /^freeplay:/.test(window.name), fpOff = () => { if (!FP) return false; if (window.__padOff != null) return window.__padOff; try { return !!window.frameElement.dataset.off; } catch (e) { return false; } }; if (FP) addEventListener('message', e => { if (e.source === parent && e.data && typeof e.data.padOff === 'boolean') window.__padOff = e.data.padOff; }); // inside the play box (screen.js) or a page of the library this page is the game itself, so it reads the controller. Inside another game's page that page does it.
   const HOST = window.top !== window.self && (() => { try { return !parent.__pad && (!!parent.__screenShell || /\/(library|picks|dos|floors)\//.test(parent.location.pathname)); } catch (e) { return false; } })();
   if ((window.top !== window.self && !FP && !HOST) || !navigator.getGamepads || window.__pad) return; window.__pad = 1;
-  const me = document.currentScript, isHome = false;
+  const me = document.currentScript, isHome = false; { const spc = Element.prototype.setPointerCapture; if (spc) Element.prototype.setPointerCapture = function (id) { try { spc.call(this, id); } catch (e) { } }; } // the controller's pointer has no id that the browser knows
   const app = FP ? window.name.slice(9) : (me && me.dataset.app || ''), KEY = 'hub-pad:' + app;
   const read0 = navigator.getGamepads.bind(navigator); let builtIn = false;
   if (!isHome) {
