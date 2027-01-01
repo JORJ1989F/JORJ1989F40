@@ -12,6 +12,12 @@ It is published at completeness level 2, Playable: every stage starts and drives
 
 Play: `games/apex-rally-x-beta/index.html` once GitHub Pages is on for this repository (Settings, Pages, branch `main`, folder `/`).
 
+## Ragtag Ruckus 1.0
+
+`games/ragtag-ruckus/` is a 4K platform fighting game with the characters of the other games in it: 2,552 fighters in 131 groups, 312 maps (two in the style of every game, and 50 tournament maps) and five items from every game. The fighters, maps and items are lists in `js/roster-data.js`, `js/maps.js`, `js/scenery.js` and `js/items.js`. Versus for up to four, a gauntlet of eight fights, and training.
+
+Play: `games/ragtag-ruckus/index.html`.
+
 ## The play box, 4K and the F10 menu
 
 Every game page here loads `games/shared/screen.js` first. It starts the game in a box half as wide and half as high as the screen, sets the picture to 4K detail (full screen is 3840 x 2160, the box is its share of that), and lowers the detail by itself if a game runs slow. Phones and tablets fill the screen and keep the game's own detail.
