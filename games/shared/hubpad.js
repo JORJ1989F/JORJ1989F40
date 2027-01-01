@@ -122,7 +122,7 @@
     if (target && target.spot) { if (!spots().includes(target)) target = null; return; } const v = main(), A = v.d.activeElement;
     if (A && A !== target && A !== v.d.body && A.matches && A.matches(SEL) && !(A.tagName === 'CANVAS') && !(!target && (typed(A) || A.tagName === 'SELECT')) && vis(rectOf(A, v))) { target = A; tv = v; return; }
     if (!target) return; if (!target.isConnected || target.tagName !== 'INPUT' && target.checkVisibility && !target.checkVisibility({ opacityProperty: true, visibilityProperty: true })) { target = null; if (A && A !== v.d.body && A.blur && !/CANVAS|IFRAME/.test(A.tagName)) A.blur(); return; }
-    const r = rectOf(target, tv); if (!inView(r) || !(r.cx > 0 && r.cy > 0 && r.cx < innerWidth && r.cy < innerHeight)) return;
+    const r = rectOf(target, tv); if (!inView(r)) { if (++covered > 4) { covered = 0; target = null; if (A && A !== v.d.body && A.blur && !/CANVAS|IFRAME/.test(A.tagName)) A.blur(); } return; } if (!(r.cx > 0 && r.cy > 0 && r.cx < innerWidth && r.cy < innerHeight)) return;
     const h = at(r.cx, r.cy).e; if (h && h !== target && !target.contains(h) && !h.contains(target) && !(h.closest && h.closest('label') && h.closest('label').control === target)) { if (++covered > 4) { covered = 0; target = null; try { A.blur(); } catch (e) { } } } else covered = 0;
   };
   const fire = e => { for (const n of ['input', 'change']) e.dispatchEvent(new (e.ownerDocument.defaultView.Event)(n, { bubbles: true })); };
@@ -203,7 +203,7 @@
       now = st;
     }
     if (now === 'menus') {
-      sync(t); if (!target && t - used < 20000 && t - autoT > 350 && !b.some(Boolean)) { autoT = t; if (list().length) move(0, 1); }
+      sync(t); if (!target && t - used < 20000 && t - autoT > 350 && !b.some(Boolean)) { autoT = t; if (list().some(o => o.r.cx > 0 && o.r.cy > 0 && o.r.cx < innerWidth && o.r.cy < innerHeight)) move(0, 1); }
       const d = x ? 'x' + x : y ? 'y' + y : ''; if (d && (d !== dir || t > rep)) { x ? move(x, 0) : move(0, y); rep = t + (d !== dir ? 380 : 110); } dir = d;
       const H = window.PAD_HOOKS || {}; for (let i = 0; i < b.length; i++) if (hitb(i) && H[i] && H[i]() !== false) { was = b; return; }
       if (hitb(0)) choose(); if (hitb(1)) { if (target && target.dataset && target.dataset.padOn) delete target.dataset.padOn; else if (!(C.back && C.back !== 'none' && clickOn(C.back)) && C.back !== 'none') press(main(), 'Escape'); } if (hitb(2)) press(main(), ' '); if (hitb(3)) press(main(), 'Enter'); if (hitb(9) && !KITESC) press(main(), 'Escape');
