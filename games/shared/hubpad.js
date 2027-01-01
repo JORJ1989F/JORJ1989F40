@@ -88,7 +88,7 @@
     for (const v of views()) {
       const set = new Set(v.d.querySelectorAll(SEL)), all = v.d.body.getElementsByTagName('*');
       if (all.length < 9000) for (const e of all) if (!set.has(e) && !(e instanceof v.w.SVGElement) && v.w.getComputedStyle(e).cursor === 'pointer' && !(e.parentElement && v.w.getComputedStyle(e.parentElement).cursor === 'pointer') && !e.closest('label,' + SEL) && !e.querySelector(SEL)) set.add(e);
-      for (const e of set) { if (e.disabled || e.closest('[inert],[hidden]')) continue; const r = rectOf(e, v); if (!vis(r)) continue; const c = v.w.getComputedStyle(e); if (c.visibility === 'hidden' || (+c.opacity === 0 && e.tagName !== 'INPUT')) continue; out.push({ e, v, r }); }
+      for (const e of set) { if (e.disabled || window.PAD_SPOTS && e.tagName === 'CANVAS' || e.closest('[inert],[hidden]')) continue; const r = rectOf(e, v); if (!vis(r)) continue; const c = v.w.getComputedStyle(e); if (c.visibility === 'hidden' || (+c.opacity === 0 && e.tagName !== 'INPUT')) continue; out.push({ e, v, r }); }
     }
     // things covered by a dialog can't be chosen; things off screen can, by scrolling to them
     return out.filter(o => { if (o.e.spot) { const h = document.elementFromPoint(o.r.cx, o.r.cy); return !h || h.tagName === 'CANVAS' || getComputedStyle(h).pointerEvents === 'none' || !h.closest(SEL) && !h.closest('dialog,[role=dialog]'); } if (!(o.r.cx > 0 && o.r.cy > 0 && o.r.cx < innerWidth && o.r.cy < innerHeight)) return true; const h = at(o.r.cx, o.r.cy).e; return !h || h === o.e || o.e.contains(h) || h.contains(o.e) || (h.closest && h.closest('label') && h.closest('label').control === o.e); });
@@ -107,7 +107,7 @@
       const V = L.filter(o => inView(o.r)), big = o => { if (o.e.main) return 999; const r = o.r, a = r.width * r.height, W = innerWidth * innerHeight; return typed(o.e) || /^(SELECT|SUMMARY)$/.test(o.e.tagName) || a > W * .5 ? 0 : Math.round(Math.min(a, W * .12) / (W * .002)); }; return focus((V.length ? V : L).sort((a, b) => big(b) - big(a) || a.r.top - b.r.top || a.r.left - b.r.left)[0]); }
     let best = null, bs = 1e9;
     for (const o of L) {
-      if (o.e === target || target.contains(o.e)) continue; const r = o.r;
+      if (o.e === target || !o.e.spot && !target.spot && target.contains(o.e)) continue; const r = o.r;
       const along = dx ? (dx > 0 ? r.left - here.right : here.left - r.right) : (dy > 0 ? r.top - here.bottom : here.top - r.bottom);
       const c = dx ? (r.cx - here.cx) * dx : (r.cy - here.cy) * dy; if (c <= 2 || along < -Math.min(dx ? r.width : r.height, dx ? here.width : here.height) * .6) continue;
       const gap = dx ? Math.max(0, r.top - here.bottom, here.top - r.bottom) : Math.max(0, r.left - here.right, here.left - r.right), off = dx ? Math.abs(r.cy - here.cy) : Math.abs(r.cx - here.cx);
@@ -137,7 +137,7 @@
   const down = (e, v, x, y, b = 0) => { e.dispatchEvent(ev('PointerEvent', 'pointerdown', v, x, y, { button: b, buttons: b ? 2 : 1 })); e.dispatchEvent(ev('MouseEvent', 'mousedown', v, x, y, { button: b, buttons: b ? 2 : 1 })); };
   const up = (e, v, x, y, b = 0) => { e.dispatchEvent(ev('PointerEvent', 'pointerup', v, x, y, { button: b })); e.dispatchEvent(ev('MouseEvent', 'mouseup', v, x, y, { button: b })); };
   const click = (e, v, x, y) => { down(e, v, x, y); up(e, v, x, y); if (e.click) e.click(); else e.dispatchEvent(ev('MouseEvent', 'click', v, x, y)); };
-  const scroll = (x, y) => { const v = tv && target && target.isConnected ? tv : main(); let e = target && target.isConnected ? target : at(px, py).e; while (e && e !== v.d.body && e !== v.d.documentElement) { const c = e.ownerDocument.defaultView.getComputedStyle(e); if (/(auto|scroll)/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 4) { e.scrollBy(x, y); return; } e = e.parentElement; } (v.d.scrollingElement || v.d.documentElement).scrollBy(x, y); };
+  const scroll = (x, y) => { const v = tv && target && target.isConnected ? tv : main(); let e = target && target.isConnected && !target.spot ? target : at(px, py).e; while (e && e !== v.d.body && e !== v.d.documentElement) { const c = e.ownerDocument.defaultView.getComputedStyle(e); if (/(auto|scroll)/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 4) { e.scrollBy(x, y); return; } e = e.parentElement; } (v.d.scrollingElement || v.d.documentElement).scrollBy(x, y); };
 
   // ---------- keys ----------
   const CODE = { w: ['w', 'KeyW', 87], a: ['a', 'KeyA', 65], s: ['s', 'KeyS', 83], d: ['d', 'KeyD', 68], e: ['e', 'KeyE', 69], q: ['q', 'KeyQ', 81], ' ': [' ', 'Space', 32], Shift: ['Shift', 'ShiftLeft', 16], Enter: ['Enter', 'Enter', 13], Escape: ['Escape', 'Escape', 27], Tab: ['Tab', 'Tab', 9], ArrowLeft: ['ArrowLeft', 'ArrowLeft', 37], ArrowUp: ['ArrowUp', 'ArrowUp', 38], ArrowRight: ['ArrowRight', 'ArrowRight', 39], ArrowDown: ['ArrowDown', 'ArrowDown', 40] };
