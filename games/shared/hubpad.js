@@ -12,6 +12,7 @@
        data-look="mouse"           the right stick turns the view as a mouse does, or presses keys: data-look="arrows". data-speed="1.5" turns faster
        data-mouse="7:0,6:2"        button number : mouse button (0 left, 2 right)
        data-back="#close"          what B clicks in a menu, if it is there. Otherwise B is the Esc key. data-back="none" leaves B alone
+       data-start="#play"         the button a menu lights up first. Otherwise the biggest one
        data-help="A jump,X use"    what the View button shows
    - A game that paints its buttons on a canvas lists them: window.PAD_SPOTS = () => [{ key: 'play', x, y, w, h }, …], in page pixels. The controller
      moves between them, and A clicks the canvas there. main: 1 marks the one to start on.
@@ -102,7 +103,7 @@
     if (target && target.isConnected && dx && adjust(dx)) return;
     const L = list(); if (!L.length) { const v = main(); key(v, dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : dy < 0 ? 'ArrowUp' : 'ArrowDown', 2); return; }
     const here = target && target.isConnected && vis(rectOf(target, tv)) ? rectOf(target, tv) : null;
-    if (!here) { const st = window.PAD_START && document.querySelector(window.PAD_START), so = st && L.find(o => o.e === st); if (so) return focus(so); // otherwise the largest button in view is the main one. Equal ones: the first. Boxes to type in and links that fill the page are left for later
+    if (!here) { const sq = window.PAD_START || C.start, st = sq && [...main().d.querySelectorAll(sq)], so = st && L.find(o => st.includes(o.e)); if (so) return focus(so); // otherwise the largest button in view is the main one. Equal ones: the first. Boxes to type in and links that fill the page are left for later
       const V = L.filter(o => inView(o.r)), big = o => { if (o.e.main) return 999; const r = o.r, a = r.width * r.height, W = innerWidth * innerHeight; return typed(o.e) || /^(SELECT|SUMMARY)$/.test(o.e.tagName) || a > W * .5 ? 0 : Math.round(Math.min(a, W * .12) / (W * .002)); }; return focus((V.length ? V : L).sort((a, b) => big(b) - big(a) || a.r.top - b.r.top || a.r.left - b.r.left)[0]); }
     let best = null, bs = 1e9;
     for (const o of L) {
@@ -119,7 +120,7 @@
     if (t - syncT < 120 || (target && target.dataset && target.dataset.padOn)) return; syncT = t;
     if (target && target.spot) { if (!spots().includes(target)) target = null; return; } const v = main(), A = v.d.activeElement;
     if (A && A !== target && A !== v.d.body && A.matches && A.matches(SEL) && !(A.tagName === 'CANVAS') && !(!target && (typed(A) || A.tagName === 'SELECT')) && vis(rectOf(A, v))) { target = A; tv = v; return; }
-    if (!target) return; if (!target.isConnected) { target = null; return; }
+    if (!target) return; if (!target.isConnected || target.tagName !== 'INPUT' && target.checkVisibility && !target.checkVisibility({ opacityProperty: true, visibilityProperty: true })) { target = null; if (A && A !== v.d.body && A.blur && !/CANVAS|IFRAME/.test(A.tagName)) A.blur(); return; }
     const r = rectOf(target, tv); if (!inView(r) || !(r.cx > 0 && r.cy > 0 && r.cx < innerWidth && r.cy < innerHeight)) return;
     const h = at(r.cx, r.cy).e; if (h && h !== target && !target.contains(h) && !h.contains(target) && !(h.closest && h.closest('label') && h.closest('label').control === target)) { if (++covered > 4) { covered = 0; target = null; try { A.blur(); } catch (e) { } } } else covered = 0;
   };
