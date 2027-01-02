@@ -12,9 +12,9 @@ It is published at completeness level 2, Playable: every stage starts and drives
 
 Play: `games/apex-rally-x-beta/index.html` once GitHub Pages is on for this repository (Settings, Pages, branch `main`, folder `/`).
 
-## Ragtag Ruckus 1.0
+## Ragtag Ruckus 1.1
 
-`games/ragtag-ruckus/` is a 4K platform fighting game with the characters of the other games in it: 2,552 fighters in 131 groups, 312 maps (two in the style of every game, and 50 tournament maps) and five items from every game. The fighters, maps and items are lists in `js/roster-data.js`, `js/maps.js`, `js/scenery.js` and `js/items.js`. Versus for up to four, a gauntlet of eight fights, and training.
+`games/ragtag-ruckus/` is a 4K platform fighting game with the characters of the other games in it: 2,015 fighters in 131 groups, 312 maps (two in the style of every game, and 50 tournament maps) and five items from every game. The fighters, maps and items are lists in `js/roster-data.js`, `js/maps.js`, `js/scenery.js` and `js/items.js`. Versus for up to four, a gauntlet of eight fights, and training.
 
 Play: `games/ragtag-ruckus/index.html`.
 

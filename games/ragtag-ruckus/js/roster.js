@@ -25,7 +25,9 @@ function look(str, name, g) {
 const CW = { red: '#d8323c', frost: '#b8e0f8', ice: '#b8e0f8', ember: '#e8662a', cinder: '#4a2f2a', hedge: '#6a7a4a', moss: '#6f9a4a', night: '#22242f', jade: '#3ab88a', black: '#22242a', grumble: '#8a5a3a', bramble: '#6a5a3a', scree: '#9a8a78', gold: '#e8b03a' }, COLORWORD = n => { for (const k in CW) if (n.toLowerCase().startsWith(k)) return CW[k]; return null; };
 export const ALL = []; export const GROUPS = GAMES.map(([g, l], gi) => {
   const G = { id: gi, n: g, c: ACC[g] || hsl(hash(g) % 360 / 360, .7, .66), l: [] };
-  for (const [n, sec, str] of l) { const f = { id: ALL.length, n, g: G, sec, str, seed: hash(g + n) }; ALL.push(f); G.l.push(f); } return G; });
+  for (const [n, sec, str, also] of l) { if (sec === '@') { G.l.push([str, also]); continue; } const f = { id: ALL.length, n, g: G, sec, str, also: also || [], seed: hash(g + n) }; ALL.push(f); G.l.push(f); } return G; });
+// a character who is in several games is kept once, and stands in each of those groups
+for (const G of GROUPS) G.l = G.l.map(f => { if (!Array.isArray(f)) return f; const t = ALL.find(q => q.g.n === f[0] && q.n === f[1]); (t.in ||= []).push(G.n); return t; });
 const CASTN = new Map(CAST.map(c => [c.n, c]));
 // numbers and moves are worked out the first time somebody looks at a fighter
 export function full(f) {
